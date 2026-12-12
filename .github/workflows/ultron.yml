@@ -1,0 +1,49 @@
+name: Ultron Automation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  check-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 1. Check for leaked secrets
+        run: |
+          echo "Checking for leaked keys, Sir..."
+          if grep -r "AIza" . --exclude-dir=.git --exclude="*.yml"; then
+            echo "LEAK FOUND - Stopping!"
+            exit 1
+          fi
+          if grep -r "GEMINI_API_KEY.*=" . --exclude-dir=.git --exclude="*.yml" | grep -v "os.environ.get"; then
+            echo "HARDCODED KEY FOUND - Stopping!"
+            exit 1
+          fi
+          echo "No secrets found. Clean."
+
+      - name: 2. Check Python syntax
+        run: |
+          python -m py_compile ultron.py
+          echo "Syntax OK"
+
+      - name: 3. Install and test
+        run: |
+          pip install -r requirements.txt
+          python -c "import ultron; print('Ultron imports OK')"
+
+      - name: 4. Auto-reload PythonAnywhere
+        if: github.event_name == 'push'
+        run: |
+          curl -X POST https://www.pythonanywhere.com/api/v0/user/${{ secrets.PA_USERNAME }}/webapps/${{ secrets.PA_USERNAME }}.pythonanywhere.com/reload/ \
+          -H "Authorization: Token ${{ secrets.PA_API_TOKEN }}"
+          echo "PythonAnywhere reloaded"
