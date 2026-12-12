@@ -12,7 +12,7 @@ jobs:
           python-version: '3.11'
       - name: Check secrets
         run: |
-          ! grep -r "AIza" . --exclude-dir=.git || exit 1
+          ! grep -r "AIza" . --exclude-dir=.git --exclude-dir=.github || exit 1
           echo "Clean"
       - name: Check syntax
         run: python -m py_compile ultron.py
