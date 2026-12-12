@@ -47,3 +47,15 @@ jobs:
           curl -X POST https://www.pythonanywhere.com/api/v0/user/${{ secrets.PA_USERNAME }}/webapps/${{ secrets.PA_USERNAME }}.pythonanywhere.com/reload/ \
           -H "Authorization: Token ${{ secrets.PA_API_TOKEN }}"
           echo "PythonAnywhere reloaded"
+     - name: Send ULTRON Deployment Email
+        if: always()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.MAIL_USER }}
+          password: ${{ secrets.MAIL_PASS }}
+          subject: "🤖 ULTRON: Deploy Finished - ${{ job.status }}"
+          body: "Your latest mobile deploy to PythonAnywhere finished with status: ${{ job.status }}. Check Actions tab for logs, Sir."
+          to: ${{ secrets.MAIL_USER }}
+          from: ULTRON <${{ secrets.MAIL_USER }}>
