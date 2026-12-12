@@ -1,6 +1,6 @@
 name: Ultron Automation
 
-on:
+"on":
   push:
     branches: [ main ]
   pull_request:
